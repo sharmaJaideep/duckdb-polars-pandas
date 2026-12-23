@@ -1,14 +1,13 @@
 [tool.poetry]
 name = "duckdb-pl-pd"
+package-mode = false
 version = "0.1.0"
 description = ""
 authors = ["mehd-io <mehdi@mehd.io>"]
-readme = "README.md"
 
 [tool.poetry.dependencies]
-python = "^3.11"
+python = ">=3.11,<3.12"
 duckdb = "^0.8.0"
-python-dotenv = "^1.0.0"
 
 
 [tool.poetry.group.dev.dependencies]

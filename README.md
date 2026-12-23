@@ -1,32 +1,50 @@
-# Duckdb, Pandas & Polars
-Code used in the video tutorial [here](https://www.youtube.com/watch?v=4DIoACFItec).
-It aims to provides a quick overview of the main differences between the three frameworks through a simple data pipeline.
+# DuckDB, Pandas & Polars
 
-The pipeline read data from local file, do some transformation and upload to an s3 bucket.
+Use the Home Credit Default Risk CSV files to explore the same local data
+profiling task in DuckDB, pandas, and Polars. Each pipeline reports row counts
+and per-column non-null/null counts, writes a CSV profile under `results/`, and
+prints its processing time. No AWS credentials or S3 access are needed.
 
-# Development
-This repo use python 3.11 & poetry and there's also a [devcontainer](https://code.visualstudio.com/docs/devcontainers/containers) to spin up the environment quickly.
+## Requirements
 
-To run each pipeline, you need to provide a `.env` file (located at the root folder) that looks like this : 
+The project uses Python 3.11 and Poetry. By default, the input is:
 
+`/Users/jaideepsharma/Documents/Projects/1_RISK_DATA_ENGINE/data/raw/application_train.csv`
+
+Install each environment:
+
+```bash
+make install FOLDER=duckdb
+make install FOLDER=polars
+make install FOLDER=pandas
 ```
-S3_BUCKET=
-LOCAL_FILE_PATH=hacker_news_2006_2022.zstd.parquet
-AWS_DEFAULT_REGION=
-AWS_SECRET_ACCESS_KEY=
-AWS_ACCESS_KEY_ID=
+
+Run one implementation:
+
+```bash
+make run FOLDER=duckdb
+make run FOLDER=polars
+make run FOLDER=pandas
 ```
 
-The `LOCAL_FILE_PATH` (located in a public S3 Bucket) is to be downloaded first through a make command using `make download-dataset-sample` (for sample of data ~ 600MB) or `make download-dataset-full` for the full dataset (~5GB).
+Or run all three against the same file:
 
-## About dataset
-The dataset contains data from [Hacker News](https://news.ycombinator.com/)
+```bash
+make benchmark
+```
 
-## How to run pipelines
-Each folder contains its own poetry dependencies definition.
+To select another CSV, set `DATA_FILE` to its path:
 
-To install these do : `make install FOLDER=x`
-where folder name can be `duckdb`,`pandas` or `polars`.
+```bash
+make benchmark DATA_FILE="/path/to/another.csv"
+```
 
-To run the pipeline do : `make run FOLDER=x`
-where folder name can be `duckdb`,`pandas` or `polars`
+The three output files are written to `results/` and are named after the input
+file and implementation. The printed time covers reading and computing the
+profile, but not writing the output CSV. pandas loads the full file into
+memory, so use a smaller CSV if available memory is limited.
+
+For fair comparisons, use the same CSV and machine, and run each implementation
+more than once. The scripts count empty CSV fields as missing; compare the
+profile outputs as well as elapsed time, especially if you change parser
+options.

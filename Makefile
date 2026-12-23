@@ -1,3 +1,7 @@
+# Default Home Credit input; override DATA_FILE to profile another CSV.
+DATA_DIR ?= /Users/jaideepsharma/Documents/Projects/1_RISK_DATA_ENGINE/data/raw
+DATA_FILE ?= $(DATA_DIR)/application_train.csv
+
 # Install target
 install:
 	cd $(FOLDER) && poetry install --without dev
@@ -8,10 +12,9 @@ test:
 
 # Run target
 run:
-	cd $(FOLDER) && poetry run python top_domain.py
+	cd $(FOLDER) && DATA_FILE="$(DATA_FILE)" poetry run python profile_dataset.py
 
-download-dataset-sample:
-	wget https://duckdb-md-dataset-121.s3.amazonaws.com/hacker_news/hacker_news_2021.zstd.parquet
-
-download-dataset-full:
-	wget https://duckdb-md-dataset-121.s3.amazonaws.com/hacker_news/hacker_news_2006_2022.zstd.parquet
+benchmark:
+	$(MAKE) run FOLDER=duckdb DATA_FILE="$(DATA_FILE)"
+	$(MAKE) run FOLDER=polars DATA_FILE="$(DATA_FILE)"
+	$(MAKE) run FOLDER=pandas DATA_FILE="$(DATA_FILE)"

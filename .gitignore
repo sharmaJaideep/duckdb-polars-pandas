@@ -1,6 +1,8 @@
 *.ddb
 *.parquet
 *.wal
+.env
 *.env
 *.pytest
 *__pycache__
+results/
